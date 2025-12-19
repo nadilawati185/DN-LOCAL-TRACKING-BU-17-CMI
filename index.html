@@ -558,26 +558,14 @@ This is an automated notification from IKK Order DN Tracker.
       });
     }
 
-    // ========================================
-    // FUNGSI HAPUS CUSTOM CUSTOMER
-    // ========================================
     window.removeCustomCustomer = function(bu, name, destination) {
-      // Tentukan array key berdasarkan Business Unit
       const arrayKey = bu === 'BU 17' ? 'bu17' : 'cmi';
-      
-      // Filter dan hapus customer yang sesuai
       customCustomers[arrayKey] = customCustomers[arrayKey].filter(c => 
         !(c.name === name && c.destination === destination)
       );
-      
-      // Simpan perubahan ke localStorage
       saveCustomCustomers();
-      
-      // Update tampilan list customer
       renderCustomerList();
-      
-      // Tampilkan notifikasi sukses
-      showToast('✓ Customer berhasil dihapus!', 'success');
+      showToast('✓ Customer removed!', 'success');
     };
 
     function getAllCustomers(bu) {
@@ -618,21 +606,11 @@ This is an automated notification from IKK Order DN Tracker.
       });
     }
 
-    // ========================================
-    // FUNGSI HAPUS EMAIL ADDRESS
-    // ========================================
     window.removeEmailAddress = function(index) {
-      // Hapus email dari array berdasarkan index
       emailAddressList.splice(index, 1);
-      
-      // Simpan perubahan ke localStorage
       saveEmailAddresses();
-      
-      // Update tampilan list email
       renderEmailAddressList();
-      
-      // Tampilkan notifikasi sukses
-      showToast('✓ Email address berhasil dihapus!', 'success');
+      showToast('✓ Email address removed!', 'success');
     };
 
     function calculateDNTarget(value) {
@@ -836,119 +814,32 @@ This is an automated notification from IKK Order DN Tracker.
         filtered = filtered.filter(o => o.order_date.startsWith(filterMonth));
       }
       
-      // Group by Business Unit
-      const bu17Orders = filtered.filter(o => o.business_unit === 'BU 17');
-      const cmiOrders = filtered.filter(o => o.business_unit === 'CMI');
-      
-      // Calculate totals
-      const bu17Total = bu17Orders.reduce((sum, o) => sum + o.dn_target, 0);
-      const cmiTotal = cmiOrders.reduce((sum, o) => sum + o.dn_target, 0);
-      const grandTotal = bu17Total + cmiTotal;
-      
-      let tableHTML = '';
-      
-      // BU 17 Section
-      if (bu17Orders.length > 0) {
-        tableHTML += `
-          <tr class="bg-blue-50">
-            <td colspan="6" class="px-4 py-3 text-sm font-bold text-blue-800">
-              📦 BU 17 ORDERS (${bu17Orders.length} orders)
-            </td>
-          </tr>
-        `;
-        
-        tableHTML += bu17Orders.map(order => `
-          <tr class="hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm">${new Date(order.order_date).toLocaleDateString()}</td>
-            <td class="px-4 py-3 text-sm font-medium">${order.customer_name}</td>
-            <td class="px-4 py-3 text-sm">${order.destination}</td>
-            <td class="px-4 py-3 text-sm">
-              <span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">${order.business_unit}</span>
-            </td>
-            <td class="px-4 py-3 text-sm font-bold">${order.dn_target} MT</td>
-            <td class="px-4 py-3 text-sm no-print">
-              <button onclick="window.editOrder('${order.__backendId}')" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 mr-2">✏️ Edit</button>
-              <button onclick="window.deleteOrder('${order.__backendId}')" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `).join('');
-        
-        tableHTML += `
-          <tr class="bg-blue-100 font-bold">
-            <td colspan="4" class="px-4 py-3 text-sm text-blue-900 text-right">TOTAL BU 17:</td>
-            <td class="px-4 py-3 text-sm text-blue-900">${bu17Total} MT</td>
-            <td class="no-print"></td>
-          </tr>
-        `;
-      }
-      
-      // CMI Section
-      if (cmiOrders.length > 0) {
-        tableHTML += `
-          <tr class="bg-green-50">
-            <td colspan="6" class="px-4 py-3 text-sm font-bold text-green-800">
-              📦 CMI ORDERS (${cmiOrders.length} orders)
-            </td>
-          </tr>
-        `;
-        
-        tableHTML += cmiOrders.map(order => `
-          <tr class="hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm">${new Date(order.order_date).toLocaleDateString()}</td>
-            <td class="px-4 py-3 text-sm font-medium">${order.customer_name}</td>
-            <td class="px-4 py-3 text-sm">${order.destination}</td>
-            <td class="px-4 py-3 text-sm">
-              <span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">${order.business_unit}</span>
-            </td>
-            <td class="px-4 py-3 text-sm font-bold">${order.dn_target} MT</td>
-            <td class="px-4 py-3 text-sm no-print">
-              <button onclick="window.editOrder('${order.__backendId}')" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 mr-2">✏️ Edit</button>
-              <button onclick="window.deleteOrder('${order.__backendId}')" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `).join('');
-        
-        tableHTML += `
-          <tr class="bg-green-100 font-bold">
-            <td colspan="4" class="px-4 py-3 text-sm text-green-900 text-right">TOTAL CMI:</td>
-            <td class="px-4 py-3 text-sm text-green-900">${cmiTotal} MT</td>
-            <td class="no-print"></td>
-          </tr>
-        `;
-      }
-      
-      // Grand Total
-      if (filtered.length > 0) {
-        tableHTML += `
-          <tr class="bg-indigo-200 font-bold">
-            <td colspan="4" class="px-4 py-4 text-base text-indigo-900 text-right">🎯 GRAND TOTAL:</td>
-            <td class="px-4 py-4 text-base text-indigo-900">${grandTotal} MT</td>
-            <td class="no-print"></td>
-          </tr>
-        `;
-      }
-      
-      tbody.innerHTML = tableHTML || '<tr><td colspan="6" class="px-4 py-3 text-center text-gray-500">No orders found</td></tr>';
+      tbody.innerHTML = filtered.map(order => `
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm">${new Date(order.order_date).toLocaleDateString()}</td>
+          <td class="px-4 py-3 text-sm font-medium">${order.customer_name}</td>
+          <td class="px-4 py-3 text-sm">${order.destination}</td>
+          <td class="px-4 py-3 text-sm">
+            <span class="px-2 py-1 rounded-full text-xs font-semibold ${
+              order.business_unit === 'BU 17' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'
+            }">${order.business_unit}</span>
+          </td>
+          <td class="px-4 py-3 text-sm font-bold">${order.dn_target} MT</td>
+          <td class="px-4 py-3 text-sm no-print">
+            <button onclick="editOrder('${order.__backendId}')" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 mr-2">Edit</button>
+            <button onclick="deleteOrder('${order.__backendId}')" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">Delete</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    // ========================================
-    // VARIABEL UNTUK MENYIMPAN ORDER YANG SEDANG DI-EDIT
-    // ========================================
     let currentEditingOrder = null;
 
-    // ========================================
-    // FUNGSI UNTUK EDIT ORDER
-    // ========================================
-    // Fungsi ini dipanggil ketika tombol Edit diklik pada tabel order
-    window.editOrder = function(backendId) {
-      // Cari order berdasarkan backendId
+    function editOrder(backendId) {
       const order = allOrders.find(o => o.__backendId === backendId);
       if (!order) return;
       
-      // Simpan reference order yang sedang di-edit
       currentEditingOrder = order;
-      
-      // Isi form edit dengan data order yang dipilih
       document.getElementById('editBusinessUnit').value = order.business_unit;
       document.getElementById('editCustomerName').value = order.customer_name;
       document.getElementById('editDestination').value = order.destination;
@@ -956,98 +847,63 @@ This is an automated notification from IKK Order DN Tracker.
       document.getElementById('editOrderDate').value = order.order_date;
       document.getElementById('editCompleted').checked = order.completed;
       
-      // Tampilkan modal edit
       document.getElementById('editModal').classList.remove('hidden');
-    };
+    }
 
-    // ========================================
-    // FUNGSI UNTUK DELETE ORDER
-    // ========================================
-    // Fungsi ini dipanggil ketika tombol Delete diklik pada tabel order
-    window.deleteOrder = async function(backendId) {
-      // Cari index order berdasarkan backendId atau id
+    async function deleteOrder(backendId) {
       const orderIndex = allOrders.findIndex(o => o.__backendId === backendId || o.id === backendId);
       if (orderIndex === -1) return;
       
-      // Ambil data order yang akan dihapus
       const order = allOrders[orderIndex];
       
-      // ========================================
-      // BUAT DIALOG KONFIRMASI DELETE (INLINE)
-      // ========================================
-      // Kita tidak menggunakan alert() karena tidak didukung di iframe
-      // Kita buat dialog konfirmasi custom menggunakan div
       const confirmDiv = document.createElement('div');
       confirmDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
       confirmDiv.innerHTML = `
         <div class="bg-white rounded-lg p-6 max-w-sm">
-          <p class="text-lg mb-4">🗑️ Hapus order ini?</p>
+          <p class="text-lg mb-4">Delete this order?</p>
           <p class="text-sm text-gray-600 mb-4">${order.customer_name}</p>
           <div class="flex gap-3">
-            <button id="confirmDelete" class="flex-1 bg-red-500 text-white py-2 rounded hover:bg-red-600">Hapus</button>
-            <button id="cancelDelete" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded hover:bg-gray-400">Batal</button>
+            <button id="confirmDelete" class="flex-1 bg-red-500 text-white py-2 rounded hover:bg-red-600">Delete</button>
+            <button id="cancelDelete" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded hover:bg-gray-400">Cancel</button>
           </div>
         </div>
       `;
       
-      // Tampilkan dialog konfirmasi
       document.body.appendChild(confirmDiv);
       
-      // ========================================
-      // HANDLER TOMBOL KONFIRMASI DELETE
-      // ========================================
       document.getElementById('confirmDelete').onclick = async () => {
         const deleteBtn = document.getElementById('confirmDelete');
         deleteBtn.disabled = true;
-        deleteBtn.textContent = 'Menghapus...';
+        deleteBtn.textContent = 'Deleting...';
         
-        // Hapus order dari array lokal
         allOrders.splice(orderIndex, 1);
-        
-        // Simpan perubahan ke localStorage (offline storage)
         OfflineStorage.save('orders', allOrders);
-        
-        // Update tampilan: stats, tabel, kalender, dan chart
         updateStats();
         renderOrderTable();
         renderCalendar();
         renderCharts();
         
-        // ========================================
-        // SINKRONISASI DENGAN DATABASE (ONLINE)
-        // ========================================
         if (isOnline && order.__backendId) {
-          // Jika online dan order punya backendId, hapus dari database
           try {
             const result = await window.dataSdk.delete(order);
             if (!result.isOk) {
-              // Jika gagal, simpan ke pending sync untuk dicoba lagi nanti
               OfflineStorage.savePendingSync({ type: 'delete', data: order });
             }
           } catch (error) {
-            // Jika error, simpan ke pending sync
             OfflineStorage.savePendingSync({ type: 'delete', data: order });
           }
         } else if (order.__backendId) {
-          // Jika offline tapi order punya backendId, simpan ke pending sync
           OfflineStorage.savePendingSync({ type: 'delete', data: order });
         }
         
-        // Tampilkan notifikasi sukses
-        showToast('✓ Order berhasil dihapus!', 'success');
-        
-        // Tutup dan hapus dialog konfirmasi
+        showToast('✓ Order deleted!', 'success');
         document.body.removeChild(confirmDiv);
       };
       
-      // ========================================
-      // HANDLER TOMBOL BATAL DELETE
-      // ========================================
       document.getElementById('cancelDelete').onclick = () => {
-        // Tutup dialog tanpa menghapus order
         document.body.removeChild(confirmDiv);
       };
-    };
+    }
 
     function renderCharts() {
       renderCustomerChart();
@@ -1361,24 +1217,14 @@ This is an automated notification from IKK Order DN Tracker.
       document.getElementById('editModal').classList.add('hidden');
     });
 
-    // ========================================
-    // EVENT HANDLER: SUBMIT FORM EDIT ORDER
-    // ========================================
-    // Fungsi ini dipanggil ketika tombol Update diklik pada modal edit
     document.getElementById('editOrderForm').addEventListener('submit', async (e) => {
-      e.preventDefault(); // Mencegah form refresh halaman
-      
-      // Validasi: pastikan ada order yang sedang di-edit
+      e.preventDefault();
       if (!currentEditingOrder) return;
       
-      // Ambil tombol submit dan set status loading
       const updateBtn = e.target.querySelector('button[type="submit"]');
       updateBtn.disabled = true;
-      updateBtn.textContent = 'Menyimpan...';
+      updateBtn.textContent = 'Saving...';
       
-      // ========================================
-      // UPDATE DATA ORDER DENGAN INPUT BARU
-      // ========================================
       currentEditingOrder.business_unit = document.getElementById('editBusinessUnit').value;
       currentEditingOrder.customer_name = document.getElementById('editCustomerName').value;
       currentEditingOrder.destination = document.getElementById('editDestination').value;
@@ -1386,42 +1232,28 @@ This is an automated notification from IKK Order DN Tracker.
       currentEditingOrder.order_date = document.getElementById('editOrderDate').value;
       currentEditingOrder.completed = document.getElementById('editCompleted').checked;
       
-      // Simpan perubahan ke localStorage (offline storage)
       OfflineStorage.save('orders', allOrders);
-      
-      // Update tampilan: stats, tabel, kalender, dan chart
       updateStats();
       renderOrderTable();
       renderCalendar();
       renderCharts();
       
-      // ========================================
-      // SINKRONISASI UPDATE KE DATABASE (ONLINE)
-      // ========================================
       if (isOnline) {
-        // Jika online, kirim update ke database via Data SDK
         try {
           const result = await window.dataSdk.update(currentEditingOrder);
           if (!result.isOk) {
-            // Jika gagal, simpan ke pending sync untuk dicoba lagi nanti
             OfflineStorage.savePendingSync({ type: 'update', data: currentEditingOrder });
           }
         } catch (error) {
-          // Jika error, simpan ke pending sync
           OfflineStorage.savePendingSync({ type: 'update', data: currentEditingOrder });
         }
       } else {
-        // Jika offline, simpan ke pending sync untuk sinkronisasi nanti
         OfflineStorage.savePendingSync({ type: 'update', data: currentEditingOrder });
       }
       
-      // Tutup modal edit
       document.getElementById('editModal').classList.add('hidden');
+      showToast('✓ Order updated!', 'success');
       
-      // Tampilkan notifikasi sukses
-      showToast('✓ Order berhasil diupdate!', 'success');
-      
-      // Reset tombol submit
       updateBtn.disabled = false;
       updateBtn.textContent = 'Update';
     });
@@ -1751,78 +1583,39 @@ This is an automated notification from IKK Order DN Tracker.
         recipientSelect.appendChild(option);
       });
       
+      const bu17Count = allOrders.filter(o => o.business_unit === 'BU 17').length;
+      const cmiCount = allOrders.filter(o => o.business_unit === 'CMI').length;
       const bu17Total = allOrders.filter(o => o.business_unit === 'BU 17').reduce((sum, o) => sum + o.dn_target, 0);
       const cmiTotal = allOrders.filter(o => o.business_unit === 'CMI').reduce((sum, o) => sum + o.dn_target, 0);
-      const totalDN = bu17Total + cmiTotal;
-      
-      // Calculate yesterday's total (Carryover)
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = yesterday.toISOString().split('T')[0];
-      
-      const yesterdayBU17 = allOrders.filter(o => o.order_date < yesterdayStr && o.business_unit === 'BU 17')
-        .reduce((sum, o) => sum + o.dn_target, 0);
-      const yesterdayCMI = allOrders.filter(o => o.order_date < yesterdayStr && o.business_unit === 'CMI')
-        .reduce((sum, o) => sum + o.dn_target, 0);
-      const carryoverTotal = yesterdayBU17 + yesterdayCMI;
-      
-      // Group by customer
-      const customerTotals = {};
-      allOrders.forEach(order => {
-        const key = `${order.customer_name}|${order.business_unit}`;
-        if (!customerTotals[key]) {
-          customerTotals[key] = {
-            name: order.customer_name,
-            bu: order.business_unit,
-            total: 0
-          };
-        }
-        customerTotals[key].total += order.dn_target;
-      });
-      
-      const sortedCustomers = Object.values(customerTotals).sort((a, b) => {
-        if (a.bu !== b.bu) return a.bu === 'BU 17' ? -1 : 1;
-        return b.total - a.total;
-      });
-      
-      const bu17Customers = sortedCustomers.filter(c => c.bu === 'BU 17');
-      const cmiCustomers = sortedCustomers.filter(c => c.bu === 'CMI');
+      const totalDN = allOrders.reduce((sum, o) => sum + o.dn_target, 0);
       
       const preview = `
-IKK ORDER DN REPORT - TARGET DN PER CUSTOMER
-==============================================================================
+IKK ORDER DN REPORT
+===========================================
 Generated: ${new Date().toLocaleString()}
 
-TARGET DN (MT) PER CUSTOMER
-==============================================================================
+SUMMARY STATISTICS
+-------------------------------------------
+Total Orders: ${allOrders.length}
+BU 17 Orders: ${bu17Count} (${bu17Total} MT)
+CMI Orders: ${cmiCount} (${cmiTotal} MT)
+Total DN: ${totalDN} MT
 
-BU 17 CUSTOMERS:
-------------------------------------------------------------------------------
-${bu17Customers.length === 0 ? 'No BU 17 orders' : bu17Customers.map((c, idx) => 
-`${(idx + 1).toString().padEnd(3)} ${c.name.padEnd(50)} ${c.total.toString().padStart(6)} MT`
-).join('\n')}
-------------------------------------------------------------------------------
-TOTAL BU 17:                                                   ${bu17Total.toString().padStart(6)} MT
+COMPLETE ORDER LIST
+===========================================
+${allOrders.length === 0 ? 'No orders available.' : allOrders.map((o, idx) => `
+Order #${idx + 1}
+-------------------------------------------
+Date: ${new Date(o.order_date).toLocaleDateString('id-ID')}
+Customer: ${o.customer_name}
+Destination: ${o.destination}
+Business Unit: ${o.business_unit}
+DN Target: ${o.dn_target} MT
+Status: ${o.completed ? '✓ Completed' : '⏳ Pending'}
+Created: ${new Date(o.created_at).toLocaleString('id-ID')}
+`).join('\n')}
 
-CMI CUSTOMERS:
-------------------------------------------------------------------------------
-${cmiCustomers.length === 0 ? 'No CMI orders' : cmiCustomers.map((c, idx) => 
-`${(idx + 1).toString().padEnd(3)} ${c.name.padEnd(50)} ${c.total.toString().padStart(6)} MT`
-).join('\n')}
-------------------------------------------------------------------------------
-TOTAL CMI:                                                     ${cmiTotal.toString().padStart(6)} MT
-
-==============================================================================
-GRAND TOTAL:                                                   ${totalDN.toString().padStart(6)} MT
-
-CARRYOVER (Total DN Kemarin):
-------------------------------------------------------------------------------
-BU 17 Carryover:                                               ${yesterdayBU17.toString().padStart(6)} MT
-CMI Carryover:                                                 ${yesterdayCMI.toString().padStart(6)} MT
-------------------------------------------------------------------------------
-TOTAL CARRYOVER:                                               ${carryoverTotal.toString().padStart(6)} MT
-
-==============================================================================
+===========================================
 END OF REPORT
 
 Best Regards,
@@ -1851,56 +1644,16 @@ IKK Order DN Tracker System
       const subject = document.getElementById('emailSubject').value;
       const body = document.getElementById('emailPreview').textContent;
       
-      // Simpan pengaturan email untuk penggunaan selanjutnya
       emailSettings.sender = sender;
       emailSettings.recipient = recipient;
       localStorage.setItem('emailSettings', JSON.stringify(emailSettings));
       
-      // Buat mailto link untuk membuka aplikasi email default
       const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.open(mailtoLink, '_blank');
       
-      // Tutup modal email
       document.getElementById('sendEmailModal').classList.add('hidden');
-      
-      // Tampilkan notifikasi sukses
       showToast('✓ Email dibuka! Silakan kirim dari aplikasi email Anda', 'success');
-      
-      // Simulasi notifikasi pengiriman email setelah 3 detik
-      setTimeout(() => {
-        showEmailDeliveryNotification(recipient, subject);
-      }, 3000);
     });
-    
-    // Fungsi untuk menampilkan notifikasi pengiriman email
-    function showEmailDeliveryNotification(recipient, subject) {
-      const notificationDiv = document.createElement('div');
-      notificationDiv.className = 'fixed bottom-4 right-4 bg-green-600 text-white px-6 py-4 rounded-xl shadow-2xl z-50 max-w-md animate-pulse';
-      notificationDiv.innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="text-3xl">✉️</div>
-          <div class="flex-1">
-            <p class="font-bold text-lg mb-1">📨 Email Terkirim!</p>
-            <p class="text-sm opacity-90 mb-1">Kepada: ${recipient}</p>
-            <p class="text-xs opacity-75">Subject: ${subject}</p>
-            <p class="text-xs opacity-75 mt-2">⏰ ${new Date().toLocaleTimeString('id-ID')}</p>
-          </div>
-          <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-gray-200 font-bold text-xl">×</button>
-        </div>
-      `;
-      
-      document.body.appendChild(notificationDiv);
-      
-      // Auto-close setelah 8 detik
-      setTimeout(() => {
-        notificationDiv.style.opacity = '0';
-        notificationDiv.style.transition = 'opacity 0.5s';
-        setTimeout(() => notificationDiv.remove(), 500);
-      }, 8000);
-      
-      // Tambahkan log ke console untuk tracking
-      console.log(`[EMAIL SENT] To: ${recipient} | Time: ${new Date().toLocaleString('id-ID')} | Subject: ${subject}`);
-    }
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       document.getElementById('mainDashboard').classList.add('hidden');
@@ -1955,5 +1708,5 @@ IKK Order DN Tracker System
 
     renderCalendar();
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b039e93a7eafd02',t:'MTc2NjExMjkwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b05c05202662328',t:'MTc2NjEzNTI2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
